@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base app theme (kept for compatibility) -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
+
+    <!-- Main runtime theme (no action bar) + EDGE-TO-EDGE -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- Remove title bar / action bar -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+
+        <!-- ✅ Edge-to-edge: make bars transparent so WebView can draw behind -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <!-- ✅ Allow content in display cutouts (notches/rounded corners) -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+
+        <!-- Keep background free (your WebView paints content) -->
+        <item name="android:background">@null</item>
+    </style>
+
+    <!-- Android 12+ splash theme that hands off to NoActionBar after launch -->
+    <style name="AppTheme.Launch" parent="Theme.SplashScreen">
+        <!-- Your splash drawable/color -->
+        <item name="android:windowSplashScreenBackground">@drawable/splash</item>
+        <!-- ✅ After splash, switch to the real edge-to-edge theme -->
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+
+</resources>

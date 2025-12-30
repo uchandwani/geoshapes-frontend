@@ -1,0 +1,53 @@
+/* ===== 3-column layout ===== */
+.geo-layout{
+  display: grid;
+  /* let the middle column truly expand */
+  grid-template-columns: 260px minmax(0,1fr) minmax(300px,28rem);
+  gap: 16px;                /* was 20px */
+  align-items: start;
+}
+
+/* Optional: small refinements around common breakpoints */
+@media (max-width: 1280px){
+  .geo-layout{
+    grid-template-columns: 240px minmax(0,1fr) minmax(280px,26rem);
+  }
+}
+@media (max-width: 1024px){
+  /* stack into one column on tablets/phones */
+  .geo-layout{
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* ===== Canvas card (fills its grid cell) ===== */
+.geo-canvas-wrap{
+  position: relative;
+  width: 100%;
+  /* fill the column instead of enforcing a square box */
+  height: clamp(520px, 78vh, 940px);
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Make whatever is inside (canvas, overlays) stretch edge-to-edge */
+.geo-canvas-wrap canvas,
+.geo-canvas-wrap > *{
+  position: absolute;
+  inset: 0;     /* top/right/bottom/left: 0 */
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* If you ever want a square demo again, add this helper class
+   to the wrapper instead of the height above. */
+/*
+.geo-canvas-wrap--square{
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+*/

@@ -1,0 +1,294 @@
+/* ==== Minimal + safe layout, plus small toolbar/tasks ==== */
+
+html, body, #root { height: 100%; }
+body { margin: 0; overscroll-behavior: contain; }
+:root { --geom-label-size: 24px; --geom-label-stroke: 3px; }
+
+.geom-page {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* toolbar */
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 6px;
+}
+.tabs-mini { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill-mini {
+  border: 0; background: #e2e8f0; color: #0f172a; border-radius: 999px;
+  padding: 4px 8px; font-size: 12px; line-height: 1; cursor: pointer;
+}
+.pill-mini.on { background: #2563eb; color: #fff; }
+.pill-outline-mini {
+  border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+  border-radius: 999px; padding: 4px 8px; font-size: 12px; line-height: 1;
+}
+
+/* tasks (collapsed by default) */
+.qa-panel { border: 1px solid #E2E8F0; border-radius: 10px; background:#fff; padding: 8px; margin-bottom: 8px; }
+.ms-compact {}
+.ms-top { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.ms-bar { flex: 1; height: 6px; background: #EFF3F8; border-radius: 999px; overflow: hidden; }
+.ms-bar-fill { height: 100%; background: #22c55e; }
+.btn-xs { border: 1px solid #cbd5e1; background: #fff; padding: 2px 7px; font-size: 11px; border-radius: 999px; }
+.ms-row { display: grid; grid-template-columns: auto 1fr; gap: 6px; padding-top: 4px; border-top: 1px dashed #e9edf3; }
+.ms-row:first-child { border-top: 0; }
+.ms-dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 5px; background: #cbd5e1; }
+.ms-label { font-weight: 600; color: #0f172a; font-size: 13px; line-height: 1.2; }
+
+/* stage card */
+.stage-panel {
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  background: #F8FAFC;
+  padding: 8px;
+}
+
+/* viewport that holds the SVG */
+.stage-viewport {
+  border: 3px solid #CBD5E1;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  height: min(76vh, 100svh - 180px); /* leaves room for the toolbar/tasks */
+}
+
+/* SVG fills the viewport */
+.geom-stage {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;        /* ONLY here */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* labels inside SVG */
+svg .geom-label {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans", sans-serif;
+  font-size: var(--geom-label-size);
+  font-weight: 600;
+  paint-order: stroke fill;
+  stroke: #fff;
+  stroke-width: var(--geom-label-stroke);
+  stroke-linejoin: round;
+  fill: #0f172a;
+  pointer-events: none;
+}
+svg .geom-label.headline { font-size: calc(var(--geom-label-size) * 1.15); }
+
+@media (max-width: 860px) {
+  .stage-viewport { height: min(70vh, 100svh - 180px); }
+  :root { --geom-label-size: 20px; --geom-label-stroke: 2.5px; }
+}
+
+/* ===== Q/A row: keep the answer inline with the question ===== */
+.ms-qrow{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:nowrap;          /* keep a single row by default */
+  margin-top:4px;
+  min-width:0;               /* allow children to shrink */
+}
+
+/* the question/prompt grows and can shrink; ellipsize if tight */
+.ms-q{
+  flex:1 1 auto;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:13px;
+  color:#0f172a;
+}
+
+/* the answer block stays on the same line, sized to its content */
+.ms-qrow .ms-ans{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+/* compact text input */
+.ms-input-xs{
+  width:90px;
+  height:28px;
+  padding:4px 8px;
+  font-size:13px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+}
+
+/* radios in a single horizontal row (wrap only if absolutely needed) */
+.ms-radio-inline,
+.radio-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:nowrap;
+  margin:0;
+  padding:0;
+}
+.ms-radio-inline label,
+.radio-row label{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+  margin:0;
+}
+.ms-radio-inline input[type="radio"],
+.radio-row input[type="radio"]{
+  margin:0;
+  transform:scale(1.05);
+  accent-color:#2563eb;
+}
+
+/* tiny phones: allow stacking (prompt above answers) */
+@media (max-width:420px){
+  .ms-qrow{ flex-wrap:wrap; }
+  .ms-q{ flex-basis:100%; white-space:normal; }
+}
+
+/* ==== Keep Q + Ans on ONE line (mobile-friendly) ==== */
+.ms-qrow{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:nowrap;          /* don't wrap unless we absolutely must */
+  margin-top:4px;
+  min-width:0;               /* allow children to shrink */
+}
+
+/* Prompt can shrink + ellipsize to make room for the input */
+.ms-q{
+  flex:1 1 auto;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  /* scale down a bit on narrow screens, but never too tiny */
+  font-size:clamp(12px, 2.8vw, 14px);
+  line-height:1.2;
+}
+
+/* Answer block stays inline at the right */
+.ms-qrow .ms-ans{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+/* Compact text input: width shrinks with screen, with sane bounds */
+.ms-input-xs{
+  width:clamp(56px, 18vw, 96px);
+  height:28px;
+  padding:4px 8px;
+  font-size:clamp(12px, 2.7vw, 14px);
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+}
+
+/* Slightly tighten the row on very small phones */
+@media (max-width:380px){
+  .ms-qrow{ gap:5px; }
+  .ms-qrow .ms-ans{ gap:6px; }
+}
+
+/* If a device is *extremely* narrow, allow a last-resort wrap */
+@media (max-width:320px){
+  .ms-qrow{ flex-wrap:wrap; }
+  .ms-q{ flex-basis:100%; white-space:normal; }  /* prompt on its own line */
+}
+/* ========== Compact radio options so they fit on one line ========== */
+
+.ms-radio-inline,
+.radio-row{
+  gap: 8px;                 /* a bit tighter than before */
+}
+
+.ms-radio-inline label,
+.radio-row label{
+  white-space: nowrap;
+}
+
+/* Shrink only the label text, keep the radio touch target solid */
+.ms-radio-inline label .opt-text,
+.ms-radio-inline label,
+.radio-row label{
+  font-size: clamp(11.5px, 2.6vw, 13px);
+  line-height: 1.2;
+}
+
+/* Slightly reduce visual size of the dot without hurting tap target */
+.ms-radio-inline input[type="radio"],
+.radio-row input[type="radio"]{
+  transform: scale(0.95);     /* was ~1.05–1.1 */
+}
+
+/* Extra-tight on very small phones */
+@media (max-width: 380px){
+  .ms-radio-inline,
+  .radio-row{ gap: 6px; }
+
+  .ms-radio-inline label .opt-text,
+  .ms-radio-inline label,
+  .radio-row label{
+    font-size: clamp(11px, 2.8vw, 12px);
+  }
+}
+
+/* =========================================================
+   Bigger points + bigger labels ON THE CANVAS ONLY
+   (does not affect any UI text/fonts)
+   ========================================================= */
+
+/* Tunables */
+:root{
+  --geom-point-r: 8px;              /* base point radius (desktop) */
+  --geom-point-stroke: 2px;         /* outline width for points */
+  --geom-label-scale: 1.25;         /* 25% larger labels on stage */
+}
+
+/* Make draggable points/vertices larger */
+svg.geom-stage .geom-handle,
+svg.geom-stage .vertex,
+svg.geom-stage .point,
+svg.geom-stage circle[data-role="handle"] {
+  r: var(--geom-point-r);           /* yes, r is a presentational attr */
+  stroke-width: var(--geom-point-stroke);
+  /* optional cosmetics, keep if you like your current colors */
+  /* fill: #2563eb; stroke: #fff; */
+}
+
+/* Thicken the construction lines a touch (optional) */
+/* Comment this out if you don’t want thicker lines. */
+svg.geom-stage line,
+svg.geom-stage polyline,
+svg.geom-stage path,
+svg.geom-stage polygon,
+svg.geom-stage circle.arc {
+  stroke-width: 2.2;
+}
+
+/* Enlarge only the diagram labels */
+svg.geom-stage .geom-label {
+  font-size: calc(var(--geom-label-size) * var(--geom-label-scale));
+  stroke-width: calc(var(--geom-label-stroke) * 1.15); /* halo keeps up */
+}
+
+/* On phones: bump a little more so labels/points are very tap-friendly */
+@media (max-width: 860px){
+  :root{
+    --geom-point-r: 9.5px;
+    --geom-point-stroke: 2.4px;
+    --geom-label-scale: 1.35;
+  }
+}
