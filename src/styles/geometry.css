@@ -1,64 +1,331 @@
-/* ==== Minimal + safe layout, plus small toolbar/tasks ==== */
+/* =========================================================
+   Theorem Workspace (compact, no-scroll, consistent UI)
+   ========================================================= */
 
+/* ---- Base reset ---- */
 html, body, #root { height: 100%; }
 body { margin: 0; overscroll-behavior: contain; }
-:root { --geom-label-size: 24px; --geom-label-stroke: 3px; }
+*, *::before, *::after { box-sizing: border-box; }
 
-.geom-page {
+/* ---- Tokens ---- */
+:root{
+  --ui-border: #E2E8F0;
+  --ui-border-strong: #CBD5E1;
+  --ui-bg: #F8FAFC;
+  --ui-text: #0f172a;
+  --ui-muted: #475569;
+  --ui-blue: #2563eb;
+  --ui-green: #22c55e;
+
+  --radius-10: 10px;
+  --radius-12: 12px;
+  --radius-pill: 999px;
+
+  /* SVG label tuning */
+  --geom-label-size: 24px;
+  --geom-label-stroke: 3px;
+
+  /* Bigger points/labels on stage ONLY */
+  --geom-point-r: 8px;
+  --geom-point-stroke: 2px;
+  --geom-label-scale: 1.25;
+}
+
+/* =========================================================
+   PAGE LAYOUT: flex column so stage consumes remaining height
+   -> avoids vertical scroll on 1366x768
+   ========================================================= */
+.geom-page{
   width: 100%;
-  max-width: 900px;
+  max-width: 980px;
   margin: 0 auto;
+  padding: 6px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  gap: 8px;
+}
+
+@media (max-width: 860px){
+  :root{
+    --geom-label-size: 20px;
+    --geom-label-stroke: 2.5px;
+
+    --geom-point-r: 9.5px;
+    --geom-point-stroke: 2.4px;
+    --geom-label-scale: 1.35;
+  }
+}
+
+/* Reduce default heading margins inside geom page (space saving) */
+.geom-page h1,
+.geom-page h2,
+.geom-page h3{
+  margin: 0;
+  line-height: 1.15;
+}
+
+/* =========================================================
+   COMPACT TOP HEADER (2 rows)
+   Use these classes in your header JSX:
+   <header className="app-topbar">
+     <div className="app-topbar-row">...</div>
+     <div className="app-topbar-row app-topbar-row2">...</div>
+   </header>
+   ========================================================= */
+.app-topbar{
+  border-bottom: 1px solid var(--ui-border);
+  background: #fff;
+  padding: 6px 8px;
+}
+
+/* Row 1: brand + user chip (left) | actions (right) */
+.app-topbar-row{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Row 2: module tabs / language etc */
+.app-topbar-row2{
+  margin-top: 6px;
+}
+
+/* Left cluster */
+.app-left{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Brand/title */
+.app-brand{
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ui-text);
+  white-space: nowrap;
+}
+
+/* Right cluster */
+.app-right{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* User chip (NO email text; show email on hover over icon) */
+.user-chip{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-pill);
+  background: #fff;
+}
+
+.user-meta{
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.user-name{
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ui-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+
+.user-sub{
+  font-size: 11px;
+  color: var(--ui-muted);
+  white-space: nowrap;
+}
+
+/* Avatar icon with tooltip */
+.user-avatar{
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ui-border-strong);
+  display: grid;
+  place-items: center;
+  background: #fff;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* Custom tooltip using data-email attr:
+   <span className="user-avatar" data-email={email}>👤</span>
+*/
+.user-avatar[data-email]:hover::after{
+  content: attr(data-email);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(100% + 8px);
+  background: rgba(15, 23, 42, 0.95);
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 3000;
+  box-shadow: 0 12px 30px rgba(2, 8, 23, 0.25);
+}
+.user-avatar[data-email]:hover::before{
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(100% + 2px);
+  width: 10px;
+  height: 10px;
+  background: rgba(15, 23, 42, 0.95);
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+  z-index: 2999;
+}
+
+@media (max-width: 640px){
+  .app-brand{ font-size: 15px; }
+  .user-name{ max-width: 160px; }
+}
+
+/* =========================================================
+   MINI PILLS / TOOLBAR
+   ========================================================= */
+.toolbar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tabs-mini{
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-mini{
+  border: 0;
+  background: #e2e8f0;
+  color: var(--ui-text);
+  border-radius: var(--radius-pill);
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pill-mini.on{ background: var(--ui-blue); color: #fff; }
+
+.pill-outline-mini{
+  border: 1px solid var(--ui-border-strong);
+  background: #fff;
+  color: var(--ui-text);
+  border-radius: var(--radius-pill);
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* =========================================================
+   TASKS / QA PANEL
+   ========================================================= */
+.qa-panel{
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-10);
+  background: #fff;
   padding: 8px;
-  box-sizing: border-box;
 }
 
-/* toolbar */
-.toolbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; margin-bottom: 6px;
-}
-.tabs-mini { display: flex; gap: 6px; flex-wrap: wrap; }
-.pill-mini {
-  border: 0; background: #e2e8f0; color: #0f172a; border-radius: 999px;
-  padding: 4px 8px; font-size: 12px; line-height: 1; cursor: pointer;
-}
-.pill-mini.on { background: #2563eb; color: #fff; }
-.pill-outline-mini {
-  border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
-  border-radius: 999px; padding: 4px 8px; font-size: 12px; line-height: 1;
+.ms-top{
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
 }
 
-/* tasks (collapsed by default) */
-.qa-panel { border: 1px solid #E2E8F0; border-radius: 10px; background:#fff; padding: 8px; margin-bottom: 8px; }
-.ms-compact {}
-.ms-top { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
-.ms-bar { flex: 1; height: 6px; background: #EFF3F8; border-radius: 999px; overflow: hidden; }
-.ms-bar-fill { height: 100%; background: #22c55e; }
-.btn-xs { border: 1px solid #cbd5e1; background: #fff; padding: 2px 7px; font-size: 11px; border-radius: 999px; }
-.ms-row { display: grid; grid-template-columns: auto 1fr; gap: 6px; padding-top: 4px; border-top: 1px dashed #e9edf3; }
-.ms-row:first-child { border-top: 0; }
-.ms-dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 5px; background: #cbd5e1; }
-.ms-label { font-weight: 600; color: #0f172a; font-size: 13px; line-height: 1.2; }
+.ms-bar{
+  flex: 1;
+  height: 6px;
+  background: #EFF3F8;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.ms-bar-fill{ height: 100%; background: var(--ui-green); }
 
-/* stage card */
-.stage-panel {
-  border: 1px solid #E2E8F0;
-  border-radius: 12px;
-  background: #F8FAFC;
+.btn-xs{
+  border: 1px solid var(--ui-border-strong);
+  background: #fff;
+  padding: 2px 7px;
+  font-size: 11px;
+  border-radius: var(--radius-pill);
+}
+
+.ms-row{
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed #e9edf3;
+}
+.ms-row:first-child{ border-top: 0; }
+.ms-dot{
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  margin-top: 5px;
+  background: #cbd5e1;
+}
+.ms-label{
+  font-weight: 700;
+  color: var(--ui-text);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+/* =========================================================
+   STAGE PANEL: flex-grow fills remaining height (NO SCROLL)
+   ========================================================= */
+.stage-panel{
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-12);
+  background: var(--ui-bg);
   padding: 8px;
+
+  /* critical: allow viewport to take remaining height */
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* viewport that holds the SVG */
-.stage-viewport {
-  border: 3px solid #CBD5E1;
-  border-radius: 12px;
+.stage-viewport{
+  border: 3px solid var(--ui-border-strong);
+  border-radius: var(--radius-12);
   background: #fff;
   overflow: hidden;
-  height: min(76vh, 100svh - 180px); /* leaves room for the toolbar/tasks */
+
+  /* critical: fills remaining height inside stage-panel */
+  flex: 1;
+  min-height: 0;
 }
 
 /* SVG fills the viewport */
-.geom-stage {
+.geom-stage{
   width: 100%;
   height: 100%;
   display: block;
@@ -67,8 +334,10 @@ body { margin: 0; overscroll-behavior: contain; }
   user-select: none;
 }
 
-/* labels inside SVG */
-svg .geom-label {
+/* =========================================================
+   SVG LABELS + BIGGER POINTS (CANVAS ONLY)
+   ========================================================= */
+svg .geom-label{
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans", sans-serif;
   font-size: var(--geom-label-size);
   font-weight: 600;
@@ -76,219 +345,666 @@ svg .geom-label {
   stroke: #fff;
   stroke-width: var(--geom-label-stroke);
   stroke-linejoin: round;
-  fill: #0f172a;
+  fill: var(--ui-text);
   pointer-events: none;
 }
-svg .geom-label.headline { font-size: calc(var(--geom-label-size) * 1.15); }
-
-@media (max-width: 860px) {
-  .stage-viewport { height: min(70vh, 100svh - 180px); }
-  :root { --geom-label-size: 20px; --geom-label-stroke: 2.5px; }
+svg .geom-label.headline{
+  font-size: calc(var(--geom-label-size) * 1.15);
 }
 
-/* ===== Q/A row: keep the answer inline with the question ===== */
-.ms-qrow{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  flex-wrap:nowrap;          /* keep a single row by default */
-  margin-top:4px;
-  min-width:0;               /* allow children to shrink */
+svg.geom-stage .geom-label{
+  font-size: calc(var(--geom-label-size) * var(--geom-label-scale));
+  stroke-width: calc(var(--geom-label-stroke) * 1.15);
 }
 
-/* the question/prompt grows and can shrink; ellipsize if tight */
-.ms-q{
-  flex:1 1 auto;
-  min-width:0;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  font-size:13px;
-  color:#0f172a;
-}
-
-/* the answer block stays on the same line, sized to its content */
-.ms-qrow .ms-ans{
-  flex:0 0 auto;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-
-/* compact text input */
-.ms-input-xs{
-  width:90px;
-  height:28px;
-  padding:4px 8px;
-  font-size:13px;
-  border:1px solid #cbd5e1;
-  border-radius:8px;
-}
-
-/* radios in a single horizontal row (wrap only if absolutely needed) */
-.ms-radio-inline,
-.radio-row{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  flex-wrap:nowrap;
-  margin:0;
-  padding:0;
-}
-.ms-radio-inline label,
-.radio-row label{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  white-space:nowrap;
-  margin:0;
-}
-.ms-radio-inline input[type="radio"],
-.radio-row input[type="radio"]{
-  margin:0;
-  transform:scale(1.05);
-  accent-color:#2563eb;
-}
-
-/* tiny phones: allow stacking (prompt above answers) */
-@media (max-width:420px){
-  .ms-qrow{ flex-wrap:wrap; }
-  .ms-q{ flex-basis:100%; white-space:normal; }
-}
-
-/* ==== Keep Q + Ans on ONE line (mobile-friendly) ==== */
-.ms-qrow{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex-wrap:nowrap;          /* don't wrap unless we absolutely must */
-  margin-top:4px;
-  min-width:0;               /* allow children to shrink */
-}
-
-/* Prompt can shrink + ellipsize to make room for the input */
-.ms-q{
-  flex:1 1 auto;
-  min-width:0;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  /* scale down a bit on narrow screens, but never too tiny */
-  font-size:clamp(12px, 2.8vw, 14px);
-  line-height:1.2;
-}
-
-/* Answer block stays inline at the right */
-.ms-qrow .ms-ans{
-  flex:0 0 auto;
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-
-/* Compact text input: width shrinks with screen, with sane bounds */
-.ms-input-xs{
-  width:clamp(56px, 18vw, 96px);
-  height:28px;
-  padding:4px 8px;
-  font-size:clamp(12px, 2.7vw, 14px);
-  border:1px solid #cbd5e1;
-  border-radius:8px;
-}
-
-/* Slightly tighten the row on very small phones */
-@media (max-width:380px){
-  .ms-qrow{ gap:5px; }
-  .ms-qrow .ms-ans{ gap:6px; }
-}
-
-/* If a device is *extremely* narrow, allow a last-resort wrap */
-@media (max-width:320px){
-  .ms-qrow{ flex-wrap:wrap; }
-  .ms-q{ flex-basis:100%; white-space:normal; }  /* prompt on its own line */
-}
-/* ========== Compact radio options so they fit on one line ========== */
-
-.ms-radio-inline,
-.radio-row{
-  gap: 8px;                 /* a bit tighter than before */
-}
-
-.ms-radio-inline label,
-.radio-row label{
-  white-space: nowrap;
-}
-
-/* Shrink only the label text, keep the radio touch target solid */
-.ms-radio-inline label .opt-text,
-.ms-radio-inline label,
-.radio-row label{
-  font-size: clamp(11.5px, 2.6vw, 13px);
-  line-height: 1.2;
-}
-
-/* Slightly reduce visual size of the dot without hurting tap target */
-.ms-radio-inline input[type="radio"],
-.radio-row input[type="radio"]{
-  transform: scale(0.95);     /* was ~1.05–1.1 */
-}
-
-/* Extra-tight on very small phones */
-@media (max-width: 380px){
-  .ms-radio-inline,
-  .radio-row{ gap: 6px; }
-
-  .ms-radio-inline label .opt-text,
-  .ms-radio-inline label,
-  .radio-row label{
-    font-size: clamp(11px, 2.8vw, 12px);
-  }
-}
-
-/* =========================================================
-   Bigger points + bigger labels ON THE CANVAS ONLY
-   (does not affect any UI text/fonts)
-   ========================================================= */
-
-/* Tunables */
-:root{
-  --geom-point-r: 8px;              /* base point radius (desktop) */
-  --geom-point-stroke: 2px;         /* outline width for points */
-  --geom-label-scale: 1.25;         /* 25% larger labels on stage */
-}
-
-/* Make draggable points/vertices larger */
+/* Make draggable points/vertices larger (best-effort CSS) */
 svg.geom-stage .geom-handle,
 svg.geom-stage .vertex,
 svg.geom-stage .point,
-svg.geom-stage circle[data-role="handle"] {
-  r: var(--geom-point-r);           /* yes, r is a presentational attr */
+svg.geom-stage circle[data-role="handle"]{
+  r: var(--geom-point-r);
   stroke-width: var(--geom-point-stroke);
-  /* optional cosmetics, keep if you like your current colors */
-  /* fill: #2563eb; stroke: #fff; */
 }
 
-/* Thicken the construction lines a touch (optional) */
-/* Comment this out if you don’t want thicker lines. */
+/* Optional: slightly thicker construction strokes */
 svg.geom-stage line,
 svg.geom-stage polyline,
 svg.geom-stage path,
 svg.geom-stage polygon,
-svg.geom-stage circle.arc {
+svg.geom-stage circle.arc{
   stroke-width: 2.2;
 }
 
-/* Enlarge only the diagram labels */
-svg.geom-stage .geom-label {
-  font-size: calc(var(--geom-label-size) * var(--geom-label-scale));
-  stroke-width: calc(var(--geom-label-stroke) * 1.15); /* halo keeps up */
+/* =========================================================
+   Q/A ROW: keep question + answer inline, responsive
+   ========================================================= */
+.ms-qrow{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  margin-top: 4px;
+  min-width: 0;
 }
 
-/* On phones: bump a little more so labels/points are very tap-friendly */
-@media (max-width: 860px){
-  :root{
-    --geom-point-r: 9.5px;
-    --geom-point-stroke: 2.4px;
-    --geom-label-scale: 1.35;
+.ms-q{
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(12px, 2.8vw, 14px);
+  line-height: 1.2;
+  color: var(--ui-text);
+}
+
+.ms-qrow .ms-ans{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* compact text input */
+.ms-input-xs{
+  width: clamp(56px, 18vw, 96px);
+  height: 28px;
+  padding: 4px 8px;
+  font-size: clamp(12px, 2.7vw, 14px);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 8px;
+}
+
+/* radio row (compact) */
+.ms-radio-inline,
+.radio-row{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0;
+}
+
+.ms-radio-inline label,
+.radio-row label{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  margin: 0;
+  font-size: clamp(11.5px, 2.6vw, 13px);
+  line-height: 1.2;
+}
+
+.ms-radio-inline input[type="radio"],
+.radio-row input[type="radio"]{
+  margin: 0;
+  transform: scale(0.95);
+  accent-color: var(--ui-blue);
+}
+
+/* Tighten further on very small screens */
+@media (max-width: 380px){
+  .ms-qrow{ gap: 5px; }
+  .ms-qrow .ms-ans{ gap: 6px; }
+  .ms-radio-inline, .radio-row{ gap: 6px; }
+}
+
+/* Last-resort wrap on extremely narrow devices */
+@media (max-width: 320px){
+  .ms-qrow{ flex-wrap: wrap; }
+  .ms-q{ flex-basis: 100%; white-space: normal; }
+}
+
+/* =========================================================
+   POC MODAL
+   ========================================================= */
+.poc-modal-backdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: grid;
+  place-items: center;
+  z-index: 2000;
+  padding: 16px;
+}
+
+.poc-modal-card{
+  width: min(760px, 92vw);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(2, 8, 23, 0.35);
+  border: 1px solid var(--ui-border);
+  overflow: hidden;
+}
+
+.poc-modal-header{
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-bottom: 1px solid var(--ui-border);
+  background: linear-gradient(180deg, #f8fafc, #ffffff);
+}
+
+.poc-modal-icon{
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  font-size: 22px;
+  flex: 0 0 auto;
+}
+
+.poc-modal-title{
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ui-text);
+}
+
+.poc-modal-subtitle{
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+
+.poc-modal-body{
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.poc-modal-section{
+  display: grid;
+  gap: 6px;
+}
+
+.poc-modal-section-title{
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+}
+
+.poc-modal-text{
+  font-size: 13px;
+  color: var(--ui-text);
+}
+
+.poc-modal-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 560px){
+  .poc-modal-grid{ grid-template-columns: 1fr; }
+}
+
+.poc-modal-kv{
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 10px;
+  background: #fff;
+  display: grid;
+  gap: 4px;
+}
+
+.poc-k{
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.poc-v{
+  font-size: 13px;
+  color: var(--ui-text);
+  font-weight: 800;
+}
+
+.mono{
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+}
+
+.poc-badge{
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ui-border);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: lowercase;
+}
+
+.poc-badge.ok{
+  background: #ecfdf5;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.poc-modal-feedback{
+  border: 1px solid var(--ui-border);
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 13px;
+  color: var(--ui-text);
+  line-height: 1.35;
+}
+
+.poc-modal-hint{
+  font-size: 12px;
+  color: var(--ui-muted);
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px dashed var(--ui-border-strong);
+  background: #fff;
+}
+
+.poc-modal-actions{
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--ui-border);
+  background: #fff;
+}
+/* ======= Fit Geometry pages into viewport (no page scroll) ======= */
+/* Adjust this if your sticky header is taller/shorter */
+:root {
+  --app-sticky-header-h: 64px;
+}
+
+.geom-page {
+  height: calc(100vh - var(--app-sticky-header-h));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.geom-layout {
+  flex: 1;
+  min-height: 0;
+}
+
+.stage-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stage-viewport {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+/* Make SVG fill the viewport box (scales down instead of growing page height) */
+.geom-stage {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Keep Q&A usable without making the whole page scroll */
+.qa-panel {
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}
+
+:root {
+  --app-header-h: 56px; /* will be overwritten by App.jsx ResizeObserver */
+  --geom-gap: 12px;
+  --geom-pad: 12px;
+}
+
+/* ✅ The page content must fit below sticky header */
+.geom-page {
+  height: calc(100dvh - var(--app-header-h));
+  padding: var(--geom-pad);
+  box-sizing: border-box;
+
+  /* do NOT "lock scroll" blindly—this is safe because we also size children */
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* ✅ Stack layout: Stage on top, Q&A below (like your Circles feel) */
+.geom-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--geom-gap);
+}
+
+/* Panels must be allowed to shrink */
+.stage-panel,
+.qa-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ✅ Stage gets a controlled height so Q&A is always visible */
+.stage-viewport {
+  height: clamp(320px, 58dvh, 560px);
+  min-height: 280px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* Make SVG fill the viewport so it scales down automatically */
+svg.geom-stage {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ✅ Q&A takes the remaining space */
+.qa-panel {
+  flex: 1 1 auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px;
+  overflow: hidden;
+}
+
+/* Optional: tighten spacing so everything fits comfortably */
+.qa-panel h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* =========================================================
+   FINAL OVERRIDES (paste at END of geometry.css)
+   Goal: show Stage + Q&A together below sticky header (no page scroll)
+   ========================================================= */
+
+:root{
+  --app-header-h: 56px; /* App.jsx ResizeObserver overwrites this */
+  --geom-pad: 10px;
+  --geom-gap: 10px;
+}
+
+/* Fit the whole geometry page below sticky header */
+.geom-page{
+  height: calc(100dvh - var(--app-header-h));
+  overflow: hidden;
+
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--geom-pad);
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Use GRID rows: Stage on top, Q&A below (always both visible) */
+.geom-layout{
+  flex: 1 1 auto;
+  min-height: 0;
+
+  display: grid;
+  grid-template-rows: minmax(300px, 7fr) minmax(220px, 5fr);
+  gap: var(--geom-gap);
+}
+
+/* Stage panel must be allowed to shrink */
+.stage-panel{
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Stage viewport consumes remaining stage-panel height */
+.stage-viewport{
+  flex: 1 1 auto;
+  min-height: 0;
+
+  border: 3px solid #CBD5E1;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* SVG fills viewport (scales down instead of growing page) */
+svg.geom-stage{
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* IMPORTANT: remove height:100% conflicts — Q&A should NOT steal all height */
+.qa-panel{
+  min-height: 0;
+  overflow: auto; /* internal scroll only if absolutely needed */
+}
+
+/* =========================================================
+   Triangles: Q&A should NOT push the stage down
+   - Q&A: auto height but capped + scroll inside if needed
+   - Stage: takes remaining height
+   Paste at VERY END of geometry.css
+   ========================================================= */
+
+.geom-layout-tri-topqa{
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ✅ Override any older global rules like:
+   .qa-panel { height: 100%; overflow: auto; }
+*/
+.geom-layout-tri-topqa .qa-panel,
+.geom-layout-tri-topqa .qa-panel-top{
+  height: auto !important;
+  min-height: unset !important;
+  flex: 0 0 auto !important;
+
+  /* IMPORTANT: prevent it from taking a huge chunk */
+  max-height: clamp(150px, 28dvh, 260px);
+
+  /* If Q&A content is more, scroll inside Q&A (not page) */
+  overflow: auto;
+}
+
+/* Prevent any inner child from stretching and creating blank space */
+.geom-layout-tri-topqa .qa-panel-top > *{
+  flex: 0 0 auto !important;
+}
+
+/* ✅ Stage gets remaining height */
+.geom-layout-tri-topqa .stage-panel{
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ✅ Viewport fills stage-panel */
+.geom-layout-tri-topqa .stage-viewport{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* SVG fills the viewport */
+.geom-layout-tri-topqa svg.geom-stage{
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ===== SimpleQA compact single-row (question + input + buttons) ===== */
+.simpleqa-compact-row{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.simpleqa-compact-q{
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;       /* keeps it single-line */
+  overflow: hidden;
+  text-overflow: ellipsis;   /* "..." if too long */
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.simpleqa-compact-controls{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.simpleqa-compact-input{
+  width: clamp(140px, 28vw, 420px); /* grows on large screens, shrinks on small */
+  height: 32px;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* On very small screens, allow wrap instead of crushing everything */
+@media (max-width: 520px){
+  .simpleqa-compact-row{ flex-wrap: wrap; }
+  .simpleqa-compact-q{
+    flex-basis: 100%;
+    white-space: normal;
   }
 }
+
+/* ===========================
+   FIX: remove white bands (SVG letterboxing)
+   Make stage match SVG viewBox aspect ratio
+   =========================== */
+
+/* 🔧 Set this to your triangle SVG viewBox ratio:
+   Example: viewBox="0 0 900 520" -> 900/520 = 1.730769
+   Write as: 900 / 520 (CSS supports this)
+*/
+:root{
+  --tri-stage-ar: 900 / 520;
+}
+
+/* IMPORTANT: do NOT force stage height by dvh here */
+.stage-viewport{
+  width: 100%;
+  aspect-ratio: var(--tri-stage-ar);
+  height: auto;          /* let aspect-ratio decide height */
+  flex: 0 0 auto;        /* don't stretch vertically */
+  overflow: hidden;
+}
+
+/* Keep SVG filling viewport */
+svg.geom-stage{
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ===============================
+   FINAL OVERRIDES (paste bottom)
+   =============================== */
+
+/* Use more width -> SVG can grow taller (since ratio is preserved) */
+.geom-page{
+  max-width: min(1480px, 98vw) !important;
+  width: min(1480px, 98vw) !important;
+  margin: 0 auto !important;
+}
+
+/* Stage box MUST match the SVG viewBox ratio to avoid dead space */
+.stage-viewport{
+  aspect-ratio: var(--stage-ar, 800 / 500) !important;  /* fallback only */
+  height: auto !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  overflow: hidden;
+}
+
+/* SVG fills the viewport box */
+svg.geom-stage{
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* ---------- Kill page-level vertical scroll for the triangles stage page ---------- */
+html, body, #root {
+  height: 100%;
+}
+body {
+  margin: 0;
+}
+
+/* This is your TrianglesPOC root wrapper */
+.geom-page {
+  height: 100dvh;          /* dynamic viewport (better than 100vh on some browsers) */
+  overflow: hidden;        /* no page scroll */
+}
+
+/* Column layout: QA takes natural height, stage consumes the rest */
+.geom-layout-tri-topqa {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+}
+
+/* Keep Q&A compact (no accidental growth) */
+.qa-panel.qa-panel-top {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+}
+
+/* Stage must be allowed to shrink inside flex (min-height:0 is critical) */
+.stage-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage-viewport {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* SVG fills viewport (no extra whitespace causing scroll) */
+.geom-stage {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.geom-stage .geom-label {
+  font-size: clamp(12px, 1.15vw, 16px);
+  font-weight: 600;
+}
+

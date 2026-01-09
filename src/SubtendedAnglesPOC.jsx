@@ -18,41 +18,48 @@ export default function SubtendedAnglesPOC({
   // optional arc constraint for C (point on minor arc AB)
   restrictCToMinorArc = true,
 
-  centerGoal,            // not used for snapping; kept for highlighting
+  centerGoal, // not used for snapping; kept for highlighting
   centerTol,
   highlightCenterGoal = false,
 
   onTelemetry,
 }) {
-  const cx = centerX ?? width * 0.45;
-  const cy = centerY ?? height * 0.50;
-  const R  = radius  ?? Math.min(width, height) * 0.35;
+  const w = width ?? 0;
+  const h = height ?? 0;
 
-  // ---- initial positions
-  const ptCW = (deg) => {
-    const rad = (Math.PI / 180) * (deg - 90); // screen degrees -> radians
-    return { x: cx + R * Math.cos(rad), y: cy + R * Math.sin(rad) };
-  };
+  const cx = centerX ?? w * 0.45;
+  const cy = centerY ?? h * 0.50;
+  const R = radius ?? Math.min(w, h) * 0.35;
 
-  const [A, setA] = useState(ptCW(240)); // bottom-left
-  const [B, setB] = useState(ptCW(100)); // right side
-  const [C, setC] = useState(ptCW(330)); // start on upper-left-ish (moveable)
-
-  // Local fallback targets (only used if parent doesn't pass targets)
-  const localTargets = useMemo(
-    () => [
-      { ...ptCW(300), label: "X" },
-      { ...ptCW(60),  label: "Y" },
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  // ---- helpers to place points on the circle (screen coords)
+  const ptCW = useCallback(
+    (deg) => {
+      const rad = (Math.PI / 180) * (deg - 90); // screen degrees -> radians
+      return { x: cx + R * Math.cos(rad), y: cy + R * Math.sin(rad) };
+    },
     [cx, cy, R]
   );
 
-  const targets = (targetsProp?.length ? targetsProp : localTargets);
+  // ---- initial positions
+  const [A, setA] = useState(() => ptCW(240)); // bottom-left
+  const [B, setB] = useState(() => ptCW(100)); // right side
+  const [C, setC] = useState(() => ptCW(330)); // upper-left-ish (moveable)
 
-  const O = { x: cx, y: cy };
+  // Local fallback targets (only used if parent doesn't pass targets)
+  const localTargets = useMemo(() => {
+    return [
+      { ...ptCW(300), label: "X" },
+      { ...ptCW(60), label: "Y" },
+    ];
+  }, [ptCW]);
 
-  // ---- helpers
+  const targets = useMemo(() => {
+    return targetsProp?.length ? targetsProp : localTargets;
+  }, [targetsProp, localTargets]);
+
+  const O = useMemo(() => ({ x: cx, y: cy }), [cx, cy]);
+
+  // ---- math helpers
   const ang = (P, Q) => Math.atan2(P.y - Q.y, P.x - Q.x); // screen coords
   const normDeg = (rad) => (rad * 180) / Math.PI;
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -63,7 +70,7 @@ export default function SubtendedAnglesPOC({
     return a < 0 ? a + TAU : a;
   };
 
-  // distance going in +angle direction (clockwise in screen coordinates)
+  // distance going in +angle direction
   const posDist = (a, b) => norm2pi(b - a);
 
   const smallDiff = (a, b) => {
@@ -74,12 +81,14 @@ export default function SubtendedAnglesPOC({
 
   // ---- angles (measured)
   const centerDeg = useMemo(() => {
-    const a = ang(A, O), b = ang(B, O);
+    const a = ang(A, O);
+    const b = ang(B, O);
     return normDeg(smallDiff(a, b));
-  }, [A, B, cx, cy]);
+  }, [A, B, O]);
 
   const inscribedC = useMemo(() => {
-    const a = ang(A, C), b = ang(B, C);
+    const a = ang(A, C);
+    const b = ang(B, C);
     return normDeg(smallDiff(a, b));
   }, [A, B, C]);
 
@@ -87,12 +96,12 @@ export default function SubtendedAnglesPOC({
   const arcPath = useMemo(() => {
     const aA = norm2pi(ang(A, O));
     const aB = norm2pi(ang(B, O));
-    const dPos = posDist(aA, aB);      // + direction
-    const dNeg = TAU - dPos;           // opposite direction
+    const dPos = posDist(aA, aB);
+    const dNeg = TAU - dPos;
     const sweep = dPos <= dNeg ? 1 : 0; // choose shorter direction
-    const largeArc = 0;                // because we always choose minor arc
+    const largeArc = 0; // always minor arc
     return `M ${A.x} ${A.y} A ${R} ${R} 0 ${largeArc} ${sweep} ${B.x} ${B.y}`;
-  }, [A, B, R, cx, cy]);
+  }, [A, B, O, R]);
 
   // ---- snapping logic for A/B to make ∠AOB ≈ 60° or 180°
   const SNAP_TOL = toRad(2);
@@ -100,7 +109,7 @@ export default function SubtendedAnglesPOC({
 
   const wrapPI = (a) => {
     while (a <= -Math.PI) a += TAU;
-    while (a >  Math.PI) a -= TAU;
+    while (a > Math.PI) a -= TAU;
     return a;
   };
 
@@ -114,7 +123,10 @@ export default function SubtendedAnglesPOC({
     let bestDist = SNAP_TOL + 1;
     for (const c of cands) {
       const d = smallDiff(rawTheta, c);
-      if (d < bestDist) { best = c; bestDist = d; }
+      if (d < bestDist) {
+        best = c;
+        bestDist = d;
+      }
     }
     return bestDist <= SNAP_TOL ? best : rawTheta;
   };

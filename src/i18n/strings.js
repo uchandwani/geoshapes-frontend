@@ -98,9 +98,40 @@ const strings = {
           { id: "P2", prompt: "With DE ∥ BC and AD:DB = 2:3, then AE:EC = ?", rubricKey: "2:3" },
         ],
         bisector: [
-          { id: "B1", prompt: "Angle bisector from A meets BC at D. Then BD/DC equals ____ / ____.", rubricKey: "AB/AC" },
-          { id: "B2", prompt: "If AB = 6 and AC = 9, then BD:DC = ?", rubricKey: "2:3" },
-        ],
+            {
+              id: "B1",
+              prompt: "Angle bisector from A meets BC at D. Then BD/DC equals ____ / ____.",
+              rubricKey: "AB/AC",
+              exerciseCode: "TRI_BISECTOR_Q1",
+            },
+            {
+              id: "B2",
+              prompt: "If AB = 6 and AC = 9, then BD:DC = ?",
+              rubricKey: "2:3",
+              exerciseCode: "TRI_BISECTOR_Q2",
+            },
+
+            // ✅ NEW (3 questions)
+            {
+              id: "B3",
+              prompt: "In △ABC, AD bisects ∠A. If AB = 10 and AC = 15, what is BD:DC?",
+              rubricKey: "2:3",
+              exerciseCode: "TRI_BISECTOR_Q3",
+            },
+            {
+              id: "B4",
+              prompt: "In △ABC, AD is the angle bisector of ∠A. If BD = 6 and DC = 9, what is AB:AC?",
+              rubricKey: "2:3",
+              exerciseCode: "TRI_BISECTOR_Q4",
+            },
+            {
+              id: "B5",
+              prompt: "In △ABC, AD bisects ∠A. If AB:AC = 5:7 and BC = 36, find BD.",
+              rubricKey: "15",
+              exerciseCode: "TRI_BISECTOR_Q5",
+            },
+          ],
+
       }
     }
   },
@@ -207,9 +238,40 @@ const strings = {
           { id: "P2", prompt: "DE ∥ BC तथा AD:DB = 2:3, तब AE:EC = ?", rubricKey: "2:3" },
         ],
         bisector: [
-          { id: "B1", prompt: "A से BC पर कोण समद्विभाजक AD। तब BD/DC = ____ / ____.", rubricKey: "AB/AC" },
-          { id: "B2", prompt: "यदि AB = 6 और AC = 9, तो BD:DC = ?", rubricKey: "2:3" },
-        ],
+  {
+    id: "B1",
+    prompt: "A से BC पर कोण समद्विभाजक AD। तब BD/DC = ____ / ____.",
+    rubricKey: "AB/AC",
+    exerciseCode: "TRI_BISECTOR_Q1",
+  },
+  {
+    id: "B2",
+    prompt: "यदि AB = 6 और AC = 9, तो BD:DC = ?",
+    rubricKey: "2:3",
+    exerciseCode: "TRI_BISECTOR_Q2",
+  },
+
+  // ✅ NEW (3 questions)
+  {
+    id: "B3",
+    prompt: "△ABC में AD ∠A का कोण समद्विभाजक है। यदि AB = 10 और AC = 15, तो BD:DC = ?",
+    rubricKey: "2:3",
+    exerciseCode: "TRI_BISECTOR_Q3",
+  },
+  {
+    id: "B4",
+    prompt: "△ABC में AD ∠A का कोण समद्विभाजक है। यदि BD = 6 और DC = 9, तो AB:AC = ?",
+    rubricKey: "2:3",
+    exerciseCode: "TRI_BISECTOR_Q4",
+  },
+  {
+    id: "B5",
+    prompt: "△ABC में AD ∠A का कोण समद्विभाजक है। यदि AB:AC = 5:7 और BC = 36, तो BD = ?",
+    rubricKey: "15",
+    exerciseCode: "TRI_BISECTOR_Q5",
+  },
+],
+
       }
     }
   }
